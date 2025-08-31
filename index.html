@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Room with Certificates Wall</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            overflow: hidden;
+            height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+            perspective: 1000px;
+        }
+
+        .container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            perspective: 1200px;
+            transform-style: preserve-3d;
+        }
+
+        .scene {
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 1.5s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .room {
+            position: absolute;
+            width: 1000px;
+            height: 700px;
+            transform-style: preserve-3d;
+            transform: translate3d(-50%, -50%, -500px) rotateX(5deg);
+            top: 50%;
+            left: 50%;
+            transition: transform 1.2s ease-out;
+        }
+
+        .wall {
+            position: absolute;
+            background: rgba(255, 253, 245, 0.92);
+            border: 1px solid #e0d6b9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .back-wall {
+            width: 1000px;
+            height: 700px;
+            transform: translate3d(0, 0, -500px);
+            background: linear-gradient(to bottom, #f9f7ed, #f2eed9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .left-wall {
+            width: 1000px;
+            height: 700px;
+            transform: translate3d(-500px, 0, 0) rotateY(90deg);
+            background: linear-gradient(to right, #e8e2cb, #f2eed9);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-around;
+            align-content: space-around;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .right-wall {
+            width: 1000px;
+            height: 700px;
+            transform: translate3d(500px, 0, 0) rotateY(-90deg);
+            background: linear-gradient(to left, #e8e2cb, #f2eed9);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-around;
+            align-content: space-around;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .floor {
+            width: 1000px;
+            height: 1000px;
+            transform: translate3d(0, 350px, 0) rotateX(90deg);
+            background: 
+                linear-gradient(45deg, #c4a97c 25%, transparent 25%, transparent 75%, #c4a97c 75%),
+                linear-gradient(45deg, #c4a97c 25%, #d6b98a 25%, #d6b98a 75%, #c4a97c 75%);
+            background-size: 100px 100px;
+            background-position: 0 0, 50px 50px;
+            margin-top: -150px;
+        }
+
+        .ceiling {
+            width: 1000px;
+            height: 1000px;
+            transform: translate3d(0, -350px, 0) rotateX(90deg);
+            background: 
+                repeating-linear-gradient(45deg, #f0e6d8, #f0e6d8 10px, #e8dcc8 10px, #e8dcc8 20px);
+            margin-top: -1000px;
+        }
+
+        .door {
+            position: absolute;
+            width: 200px;
+            height: 320px;
+            background: linear-gradient(to right, #5d4037, #4e342e, #5d4037);
+            border: 12px solid #4e342e;
+            border-radius: 12px;
+            transform-style: preserve-3d;
+            transition: all 2s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            cursor: pointer;
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 10px 0 25px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            transform-origin: center;
+        }
+
+        .door::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, rgba(255,215,0,0.1) 0%, transparent 70%);
+            z-index: 1;
+        }
+
+        .door-texture {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                repeating-linear-gradient(90deg, 
+                    transparent 0px, 
+                    transparent 5px, 
+                    rgba(139, 107, 70, 0.1) 5px, 
+                    rgba(139, 107, 70, 0.1) 7px
+                ),
+                repeating-linear-gradient(0deg, 
+                    transparent 0px, 
+                    transparent 5px, 
+                    rgba(139, 107, 70, 0.1) 5px, 
+                    rgba(139, 107, 70, 0.1) 7px
+                );
+        }
+
+        .door-handle {
+            width: 22px;
+            height: 10px;
+            background: linear-gradient(to right, #ffd700, #ffcc00);
+            border-radius: 10px;
+            margin-right: 0;
+            box-shadow: 0 0 12px rgba(255, 215, 0, 0.8);
+            transition: transform 0.3s;
+            z-index: 2;
+            position: relative;
+        }
+
+        .door-handle::after {
+            content: '';
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            background: #ffd700;
+            border-radius: 50%;
+            top: -2px;
+            left: -6px;
+            box-shadow: 0 0 8px rgba(255, 215, 0, 0.8);
+        }
+
+        .door:hover .door-handle {
+            transform: translateX(-5px);
+        }
+
+        .door-label {
+            position: absolute;
+            bottom: -40px;
+            width: 100%;
+            text-align: center;
+            color: #fff;
+            font-weight: bold;
+            text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.8);
+            font-size: 18px;
+            letter-spacing: 1px;
+        }
+
+        .door.open {
+            transform: translateZ(100px) scale(1.2);
+            opacity: 0;
+        }
+
+        .door-glow {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(255,215,0,0.5) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 1.5s;
+            pointer-events: none;
+        }
+
+        .door.open .door-glow {
+            opacity: 1;
+        }
+
+        .certificate-frame {
+            width: 200px;
+            height: 150px;
+            background: #f5f5f5;
+            border: 8px solid #8b6b46;
+            border-radius: 8px;
+            box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            transform-style: preserve-3d;
+            transition: transform 0.5s, box-shadow 0.5s;
+            cursor: pointer;
+            margin: 15px;
+            position: relative;
+        }
+
+        .certificate-frame:hover {
+            transform: translateZ(20px) scale(1.05);
+            box-shadow: 8px 8px 25px rgba(0, 0, 0, 0.3);
+            z-index: 2;
+        }
+
+        .certificate-content {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 40px;
+            color: #5d4037;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .certificate-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.1) 100%);
+        }
+
+        .certificate-title {
+            position: absolute;
+            bottom: 5px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            font-size: 12px;
+            color: #5d4037;
+            font-weight: bold;
+            background: rgba(255, 255, 255, 0.7);
+            padding: 3px 0;
+        }
+
+        /* استایل جدید برای عکس گواهی */
+        .certificate-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        /* استایل جدید برای نام گواهی */
+        .certificate-name {
+            position: absolute;
+            bottom: -30px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            font-size: 14px;
+            color: white;
+            font-weight: bold;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.8);
+            z-index: 10;
+        }
+
+        .rug {
+            position: absolute;
+            width: 400px;
+            height: 280px;
+            background: linear-gradient(45deg, #9f4d4d, #b87373, #9f4d4d);
+            border-radius: 20px;
+            transform: translate3d(0, 175px, -450px) rotateX(90deg);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .rug-pattern {
+            width: 100%;
+            height: 100%;
+            background: 
+                repeating-linear-gradient(45deg, transparent, transparent 15px, rgba(0,0,0,0.1) 15px, rgba(0,0,0,0.1) 30px);
+            border-radius: 20px;
+        }
+
+        .furniture {
+            position: absolute;
+            transform-style: preserve-3d;
+        }
+
+        .bookshelf {
+            width: 200px;
+            height: 300px;
+            background: linear-gradient(to right, #8b6b46, #7a5b3a);
+            transform: translate3d(-350px, 0, -300px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 15px;
+        }
+
+        .shelf {
+            height: 20px;
+            background: linear-gradient(to bottom, #6a4b35, #5a3b25);
+            margin-bottom: 40px;
+            border-radius: 3px;
+        }
+
+        .book {
+            position: absolute;
+            height: 20px;
+            background: #5d4037;
+            border-radius: 3px;
+        }
+
+        .table {
+            position: absolute;
+            width: 300px;
+            height: 160px;
+            transform: translate3d(0, 175px, -300px) rotateX(90deg);
+        }
+
+        .table-top {
+            position: absolute;
+            width: 300px;
+            height: 160px;
+            background: linear-gradient(to bottom, #7a5b3a, #6a4b35);
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .table-leg {
+            position: absolute;
+            width: 20px;
+            height: 70px;
+            background: linear-gradient(to bottom, #5d4037, #4e342e);
+            border-radius: 5px;
+        }
+
+        .table-leg:nth-child(2) {
+            transform: translate3d(280px, 0, 0);
+        }
+
+        .table-leg:nth-child(3) {
+            transform: translate3d(0, 140px, 0);
+        }
+
+        .table-leg:nth-child(4) {
+            transform: translate3d(280px, 140px, 0);
+        }
+
+        .chair {
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            transform: translate3d(200px, 220px, -250px) rotateX(90deg);
+        }
+
+        .chair-seat {
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(to bottom, #8b6b46, #7a5b3a);
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .chair-back {
+            position: absolute;
+            width: 120px;
+            height: 80px;
+            background: linear-gradient(to bottom, #8b6b46, #7a5b3a);
+            border-radius: 10px 10px 0 0;
+            transform: translate3d(0, -80px, 0);
+            box-shadow: 0 -5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .chair-leg {
+            position: absolute;
+            width: 15px;
+            height: 60px;
+            background: linear-gradient(to bottom, #5d4037, #4e342e);
+            border-radius: 4px;
+        }
+
+        .chair-leg:nth-child(3) {
+            transform: translate3d(105px, 0, 0);
+        }
+
+        .chair-leg:nth-child(4) {
+            transform: translate3d(0, 105px, 0);
+        }
+
+        .chair-leg:nth-child(5) {
+            transform: translate3d(105px, 105px, 0);
+        }
+
+        .navigation-info {
+            position: fixed;
+            top: 20px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            color: white;
+            font-size: 18px;
+            text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.8);
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 15px;
+            border-radius: 0 0 15px 15px;
+            backdrop-filter: blur(8px);
+        }
+
+        .zoom-controls {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .zoom-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.4);
+            color: white;
+            border: 2px solid white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .zoom-btn:hover {
+            background: rgba(0, 0, 0, 0.6);
+            transform: scale(1.1);
+        }
+
+        .about-page {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            color: white;
+            padding: 30px;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 2s ease-in-out;
+        }
+
+        .about-content-page {
+            max-width: 900px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 50px;
+            border-radius: 25px;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            transform: translateY(60px);
+            opacity: 0;
+            transition: transform 1.5s ease-out, opacity 1.5s ease-out;
+        }
+
+        .back-btn {
+            padding: 15px 40px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 40px;
+            transition: all 0.4s;
+            font-size: 18px;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-5px);
+        }
+
+        .mysterious-light {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(255,215,0,0.5) 0%, transparent 70%);
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 2s;
+            pointer-events: none;
+        }
+
+        .fog {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(255,255,255,0.3) 0%, transparent 40%),
+                radial-gradient(circle at 80% 80%, rgba(255,255,255,0.2) 0%, transparent 40%);
+            opacity: 0;
+            transition: opacity 2s;
+            pointer-events: none;
+        }
+
+        .door-passage {
+            position: absolute;
+            width: 300px;
+            height: 400px;
+            background: linear-gradient(to bottom, #000000, #1a1a2e);
+            border-radius: 10px;
+            transform: translate3d(0, 0, -200px);
+            opacity: 0;
+            transition: all 2s ease-in-out;
+            z-index: 5;
+            box-shadow: 0 0 60px rgba(255, 215, 0, 0.4);
+        }
+
+        .passage-glow {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(255,215,0,0.3) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 2s;
+            pointer-events: none;
+        }
+
+        .transition-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 900;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1.5s ease-in-out;
+        }
+
+        .wall-pattern {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                repeating-linear-gradient(90deg, 
+                    transparent 0px, 
+                    transparent 5px, 
+                    rgba(139, 107, 70, 0.05) 5px, 
+                    rgba(139, 107, 70, 0.05) 7px
+                ),
+                repeating-linear-gradient(0deg, 
+                    transparent 0px, 
+                    transparent 5px, 
+                    rgba(139, 107, 70, 0.05) 5px, 
+                    rgba(139, 107, 70, 0.05) 7px
+                );
+        }
+
+        .certificate-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        .modal-content {
+            max-width: 80%;
+            max-height: 80%;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+            transform: scale(0.9);
+            transition: transform 0.5s;
+        }
+
+        .modal-content img {
+            max-width: 100%;
+            max-height: 70vh;
+            display: block;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 30px;
+            color: white;
+            cursor: pointer;
+            background: rgba(0, 0, 0, 0.5);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .welcome-text {
+            position: absolute;
+            top: 30px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            color: #5d4037;
+            font-size: 28px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            z-index: 10;
+        }
+
+        .certificate-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 50%;
+            flex-wrap: wrap;
+        }
+
+        /* استایل‌های جدید برای آپلود عکس */
+        .upload-container {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 15px;
+            border-radius: 10px;
+            color: white;
+            backdrop-filter: blur(8px);
+        }
+
+        .upload-btn {
+            padding: 10px 15px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid white;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+            display: inline-block;
+            transition: all 0.3s;
+        }
+
+        .upload-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        #imageUpload {
+            display: none;
+        }
+
+        @media (max-width: 1100px) {
+            .room {
+                transform: translate3d(-50%, -50%, -500px) scale(0.8);
+            }
+            
+            .certificate-frame {
+                width: 180px;
+                height: 135px;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .certificate-frame {
+                width: 160px;
+                height: 120px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .door {
+                width: 160px;
+                height: 280px;
+            }
+            
+            .navigation-info {
+                font-size: 16px;
+                top: 10px;
+                padding: 12px;
+            }
+            
+            .room {
+                transform: translate3d(-50%, -50%, -500px) scale(0.7);
+            }
+            
+            .certificate-frame {
+                width: 140px;
+                height: 105px;
+            }
+            
+            .zoom-btn {
+                width: 40px;
+                height: 40px;
+                font-size: 18px;
+            }
+            
+            .welcome-text {
+                font-size: 22px;
+                top: 20px;
+            }
+            
+            .upload-container {
+                bottom: 90px;
+                left: 10px;
+                padding: 10px;
+                font-size: 14px;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .certificate-frame {
+                width: 120px;
+                height: 90px;
+            }
+            
+            .welcome-text {
+                font-size: 18px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .door {
+                width: 140px;
+                height: 240px;
+            }
+            
+            .navigation-info {
+                font-size: 14px;
+            }
+            
+            .certificate-frame {
+                width: 100px;
+                height: 75px;
+            }
+            
+            .welcome-text {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="scene" id="scene">
+            <div class="room" id="room">
+                <div class="wall back-wall">
+                    <div class="wall-pattern"></div>
+                    
+                    <!-- Welcome text above the door -->
+                    <div class="welcome-text">Welcome to My Portfolio</div>
+                    
+                    <!-- Door to About Me -->
+                    <div class="door" id="aboutDoor" style="transform: translate3d(0, 50px, 0);">
+                        <div class="door-texture"></div>
+                        <div class="door-handle"></div>
+                        <div class="door-glow"></div>
+                        <div class="door-label">Enter My World</div>
+                    </div>
+                    
+                    <!-- Hidden passage behind the door -->
+                    <div class="door-passage" id="doorPassage">
+                        <div class="passage-glow" id="passageGlow"></div>
+                    </div>
+                    
+                    <div class="mysterious-light" id="mysteriousLight"></div>
+                    <div class="fog" id="fogEffect"></div>
+                </div>
+                
+                <div class="wall left-wall">
+                    <div class="wall-pattern"></div>
+                    
+                    <!-- Top row of certificates -->
+                    <div class="certificate-row" style="align-items: flex-start;">
+                        <div class="certificate-frame" data-id="1">
+                            <img class="certificate-image" src="images/Digital marketing.jpg" alt="Digital marketing Certificate">
+                            <div class="certificate-content">
+                                <div class="certificate-title">Digital marketing</div>
+                            </div>
+                            <div class="certificate-name">Digital marketing google</div>
+                        </div>
+                        
+                        <div class="certificate-frame" data-id="2">
+                            <img class="certificate-image" src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22150%22%20viewBox%3D%220%200%20200%20150%22%3E%3Crect%20fill%3D%22%235d4037%22%20width%3D%22200%22%20height%3D%22150%22%2F%3E%3Ctext%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%22%20font-size%3D%2216%22%20x%3D%2250%25%22%20y%3D%2250%25%22%20text-anchor%3D%22middle%22%3ECertificate%202%3C%2Ftext%3E%3C%2Fsvg%3E" alt="JavaScript Expert Certificate">
+                            <div class="certificate-content">
+                                <div class="certificate-title">JavaScript Expert</div>
+                            </div>
+                            <div class="certificate-name">JavaScript Expert</div>
+                        </div>
+                        
+                        <div class="certificate-frame" data-id="3">
+                            <img class="certificate-image" src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22150%22%20viewBox%3D%220%200%20200%20150%22%3E%3Crect%20fill%3D%22%235d4037%22%20width%3D%22200%22%20height%3D%22150%22%2F%3E%3Ctext%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%22%20font-size%3D%2216%22%20x%3D%2250%25%22%20y%3D%2250%25%22%20text-anchor%3D%22middle%22%3ECertificate%203%3C%2Ftext%3E%3C%2Fsvg%3E" alt="UI/UX Design Certificate">
+                            <div class="certificate-content">
+                                <div class="certificate-title">UI/UX Design</div>
+                            </div>
+                            <div class="certificate-name">UI/UX Design</div>
+                        </div>
+                        
+                        <div class="certificate-frame" data-id="4">
+                            <img class="certificate-image" src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22150%22%20viewBox%3D%220%200%20200%20150%22%3E%3Crect%20fill%3D%22%235d4037%22%20width%3D%22200%22%20height%3D%22150%22%2F%3E%3Ctext%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%22%20font-size%3D%2216%22%20x%3D%2250%25%22%20y%3D%2250%25%22%20text-anchor%3D%22middle%22%3ECertificate%204%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Responsive Design Certificate">
+                            <div class="certificate-content">
+                                <div class="certificate-title">Responsive Design</div>
+                            </div>
+                            <div class="certificate-name">Responsive Design</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Second row of certificates -->
+                    <div class="certificate-row" style="align-items: flex-start;">
+                        <div class="certificate-frame" data-id="5">
+                            <img class="certificate-image" src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22150%22%20viewBox%3D%220%200%20200%20150%22%3E%3Crect%20fill%3D%22%235d4037%22%20width%3D%22200%22%20height%3D%22150%22%2F%3E%3Ctext%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%22%20font-size%3D%2216%22%20x%3D%2250%25%22%20y%3D%2250%25%22%20text-anchor%3D%22middle%22%3ECertificate%205%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Backend Development Certificate">
+                            <div class="certificate-content">
+                                <div class="certificate-title">Backend Development</div>
+                            </div>
+                            <div class="certificate-name">Backend Development</div>
+                        </div>
+                        
+                        <div class="certificate-frame" data-id="6">
+                            <img class="certificate-image" src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22150%22%20viewBox%3D%220%200%20200%20150%22%3E%3Crect%20fill%3D%22%235d4037%22%20width%3D%22200%22%20height%3D%22150%22%2F%3E%3Ctext%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%22%20font-size%3D%2216%22%20x%3D%2250%25%22%20y%3D%2250%25%22%20text-anchor%3D%22middle%22%3ECertificate%206%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Cloud Computing Certificate">
+                            <div class="certificate-content">
+                                <div class="certificate-title">Cloud Computing</div>
+                            </div>
+                            <div class="certificate-name">Cloud Computing</div>
+                        </div>
+                        
+                        <div class="certificate-frame" data-id="7">
+                            <img class="certificate-image" src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22150%22%20viewBox%3D%220%200%20200%20150%22%3E%3Crect%20fill%3D%22%235d4037%22%20width%3D%22200%22%20height%3D%22150%22%2F%3E%3Ctext%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%22%20font-size%3D%2216%22%20x%3D%2250%25%22%20y%3D%2250%25%22%20text-anchor%3D%22middle%22%3ECertificate%207%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Cyber Security Certificate">
+                            <div class="certificate-content">
+                                <div class="certificate-title">Cyber Security</div>
+                            </div>
+                            <div class="certificate-name">Cyber Security</div>
+                        </div>
+                        
+                        <div class="certificate-frame" data-id="8">
+                            <img class="certificate-image" src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22150%22%20viewBox%3D%220%200%20200%20150%22%3E%3Crect%20fill%3D%22%235d4037%22%20width%3D%22200%22%20height%3D%22150%22%2F%3E%3Ctext%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%22%20font-size%3D%2216%22%20x%3D%2250%25%22%20y%3D%2250%25%22%20text-anchor%3D%22middle%22%3ECertificate%208%3C%2Ftext%3E%3C%2Fsvg%3E" alt="AI & ML Certificate">
+                            <div class="certificate-content">
+                                <div class="certificate-title">AI & ML</div>
+                            </div>
+                            <div class="certificate-name">AI & ML</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Third row of certificates -->
+                    <div class="certificate-row" style="align-items: flex-end;">
+                        <div class="certificate-frame" data-id="9">
+                            <img class="certificate-image" src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22150%22%20viewBox%3D%220%200%20200%20150%22%3E%3Crect%20fill%3D%22%235d4037%22%20width%3D%22200%22%20height%3D%22150%22%2F%3E%3Ctext%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%22%20font-size%3D%2216%22%20x%3D%2250%25%22%20y%3D%2250%25%22%20text-anchor%3D%22middle%22%3ECertificate%209%3C%2Ftext%3E%3C%2Fsvg%3E" alt="DevOps Certificate">
+                            <div class="certificate-content">
+                                <div class="certificate-title">DevOps</div>
+                            </div>
+                            <div class="certificate-name">DevOps</div>
+                        </div>
+                        
+                        <div class="certificate-frame" data-id="10">
+                            <img class="certificate-image" src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22150%22%20viewBox%3D%220%200%20200%20150%22%3E%3Crect%20fill%3D%22%235d4037%22%20width%3D%22200%22%20height%3D%22150%22%2F%3E%3Ctext%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%22%20font-size%3D%2216%22%20x%3D%2250%25%22%20y%3D%2250%25%22%20text-anchor%3D%22middle%22%3ECertificate%2010%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Project Management Certificate">
+                            <div class="certificate-content">
+                                <div class="certificate-title">Project Management</div>
+                            </div>
+                            <div class="certificate-name">Project Management</div>
+                        </div>
+                        
+                        <div class="certificate-frame" data-id="11">
+                            <img class="certificate-image" src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22150%22%20viewBox%3D%220%200%20200%20150%22%3E%3Crect%20fill%3D%22%235d4037%22%20width%3D%22200%22%20height%3D%22150%22%2F%3E%3Ctext%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%22%20font-size%3D%2216%22%20x%3D%2250%25%22%20y%3D%2250%25%22%20text-anchor%3D%22middle%22%3ECertificate%2011%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Data Analytics Certificate">
+                            <div class="certificate-content">
+                                <div class="certificate-title">Data Analytics</div>
+                            </div>
+                            <div class="certificate-name">Data Analytics</div>
+                        </div>
+                        
+                        <div class="certificate-frame" data-id="12">
+                            <img class="certificate-image" src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22150%22%20viewBox%3D%220%200%20200%20150%22%3E%3Crect%20fill%3D%22%235d4037%22%20width%3D%22200%22%20height%3D%22150%22%2F%3E%3Ctext%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%22%20font-size%3D%2216%22%20x%3D%2250%25%22%20y%3D%2250%25%22%20text-anchor%3D%22middle%22%3ECertificate%2012%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Game Development Certificate">
+                            <div class="certificate-content">
+                                <div class="certificate-title">Game Development</div>
+                            </div>
+                            <div class="certificate-name">Game Development</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Fourth row of certificates -->
+                    <div class="certificate-row" style="align-items: flex-end;">
+                        <div class="certificate-frame" data-id="13">
+                            <img class="certificate-image" src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22150%22%20viewBox%3D%220%200%20200%20150%22%3E%3Crect%20fill%3D%22%235d4037%22%20width%3D%22200%22%20height%3D%22150%22%2F%3E%3Ctext%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%22%20font-size%3D%2216%22%20x%3D%2250%25%22%20y%3D%2250%25%22%20text-anchor%3D%22middle%22%3ECertificate%2013%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Networking Certificate">
+                            <div class="certificate-content">
+                                <div class="certificate-title">Networking</div>
+                            </div>
+                            <div class="certificate-name">Networking</div>
+                        </div>
+                        
+                        <div class="certificate-frame" data-id="14">
+                            <img class="certificate-image" src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22150%22%20viewBox%3D%220%200%20200%20150%22%3E%3Crect%20fill%3D%22%235d4037%22%20width%3D%22200%22%20height%3D%22150%22%2F%3E%3Ctext%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%22%20font-size%3D%2216%22%20x%3D%2250%25%22%20y%3D%2250%25%22%20text-anchor%3D%22middle%22%3ECertificate%2014%3C%2Ftext%3E%3C%2Fsvg%3E" alt="VR Development Certificate">
+                            <div class="certificate-content">
+                                <div class="certificate-title">VR Development</div>
+                            </div>
+                            <div class="certificate-name">VR Development</div>
+                        </div>
+                        
+                        <div class="certificate-frame" data-id="15">
+                            <img class="certificate-image" src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22150%22%20viewBox%3D%220%200%20200%20150%22%3E%3Crect%20fill%3D%22%235d4037%22%20width%3D%22200%22%20height%3D%22150%22%2F%3E%3Ctext%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%22%20font-size%3D%2216%22%20x%3D%2250%25%22%20y%3D%2250%25%22%20text-anchor%3D%22middle%22%3ECertificate%2015%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Multilingual Certificate">
+                            <div class="certificate-content">
+                                <div class="certificate-title">Multilingual</div>
+                            </div>
+                            <div class="certificate-name">Multilingual</div>
+                        </div>
+                        
+                        <div class="certificate-frame" data-id="16">
+                            <img class="certificate-image" src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22150%22%20viewBox%3D%220%200%20200%20150%22%3E%3Crect%20fill%3D%22%235d4037%22%20width%3D%22200%22%20height%3D%22150%22%2F%3E%3Ctext%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%22%20font-size%3D%2216%22%20x%3D%2250%25%22%20y%3D%2250%25%22%20text-anchor%3D%22middle%22%3ECertificate%2016%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Mentorship Certificate">
+                            <div class="certificate-content">
+                                <div class="certificate-title">Mentorship</div>
+                            </div>
+                            <div class="certificate-name">Mentorship</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="wall right-wall">
+                    <div class="wall-pattern"></div>
+                    
+                    <!-- Top row of certificates -->
+                    <div class="certificate-row" style="align-items: flex-start;">
+                        <div class="certificate-frame" data-id="17">
+                            <img class="certificate-image" src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22150%22%20viewBox%3D%220%200%20200%20150%22%3E%3Crect%20fill%3D%22%235d4037%22%20width%3D%22200%22%20height%3D%22150%22%2F%3E%3Ctext%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%22%20font-size%3D%2216%22%20x%3D%2250%25%22%20y%3D%2250%25%22%20text-anchor%3D%22middle%22%3ECertificate%2017%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Database Design Certificate">
+                            <div class="certificate-content">
+                                <div class="certificate-title">Database Design</div>
+                            </div>
+                            <div class="certificate-name">Database Design</div>
+                        </div>
+                        
+                        <div class="certificate-frame" data-id="18">
+                            <img class="certificate-image" src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22150%22%20viewBox%3D%220%200%20200%20150%22%3E%3Crect%20fill%3D%22%235d4037%22%20width%3D%22200%22%20height%3D%22150%22%2F%3E%3Ctext%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%22%20font-size%3D%2216%22%20x%3D%2250%25%22%20y%3D%2250%25%22%20text-anchor%3D%22middle%22%3ECertificate%2018%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Server Management Certificate">
+                            <div class="certificate-content">
+                                <div class="certificate-title">Server Management</div>
+                            </div>
+                            <div class="certificate-name">Server Management</div>
+                        </div>
+                        
+                        <div class="certificate-frame" data-id="19">
+                            <img class="certificate-image" src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22150%22%20viewBox%3D%220%200%20200%20150%22%3E%3Crect%20fill%3D%22%235d4037%22%20width%3D%22200%22%20height%3D%22150%22%2F%3E%3Ctext%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%22%20font-size%3D%2216%22%20x%3D%2250%25%22%20y%3D%2250%25%22%20text-anchor%3D%22middle%22%3ECertificate%2019%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Version Control Certificate">
+                            <div class="certificate-content">
+                                <div class="certificate-title">Version Control</div>
+                            </div>
+                            <div class="certificate-name">Version Control</div>
+                        </div>
+                        
+                        <div class="certificate-frame" data-id="20">
+                            <img class="certificate-image" src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22150%22%20viewBox%3D%220%200%20200%20150%22%3E%3Crect%20fill%3D%22%235d4037%22%20width%3D%22200%22%20height%3D%22150%22%2F%3E%3Ctext%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%22%20font-size%3D%2216%22%20x%3D%2250%25%22%20y%3D%2250%25%22%20text-anchor%3D%22middle%22%3ECertificate%2020%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Debugging Certificate">
+                            <div class="certificate-content">
+                                <div class="certificate-title">Debugging</div>
+                            </div>
+                            <div class="certificate-name">Debugging</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Second row of certificates -->
+                    <div class="certificate-row" style="align-items: flex-start;">
+                        <div class="certificate-frame" data-id="21">
+                            <img class="certificate-image" src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22150%22%20viewBox%3D%220%200%20200%20150%22%3E%3Crect%20fill%3D%22%235d4037%22%20width%3D%22200%22%20height%3D%22150%22%2F%3E%3Ctext%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%22%20font-size%3D%2216%22%20x%3D%2250%25%22%20y%3D%2250%25%22%20text-anchor%3D%22middle%22%3ECertificate%2021%3C%2Ftext%3E%3C%2Fsvg%3E" alt="CLI Skills Certificate">
+                            <div class="certificate-content">
+                                <div class="certificate-title">CLI Skills</div>
+                            </div>
+                            <div class="certificate-name">CLI Skills</div>
+                        </div>
+                        
+                        <div class="certificate-frame" data-id="22">
+                            <img class="certificate-image" src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22150%22%20viewBox%3D%220%200%20200%20150%22%3E%3Crect%20fill%3D%22%235d4037%22%20width%3D%22200%22%20height%3D%22150%22%2F%3E%3Ctext%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%22%20font-size%3D%2216%22%20x%3D%2250%25%22%20y%3D%2250%25%22%20text-anchor%3D%22middle%22%3ECertificate%2022%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Mobile Development Certificate">
+                            <div class="certificate-content">
+                                <div class="certificate-title">Mobile Development</div>
+                            </div>
+                            <div class="certificate-name">Mobile Development</div>
+                        </div>
+                        
+                        <div class="certificate-frame" data-id="23">
+                            <img class="certificate-image" src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22150%22%20viewBox%3D%220%200%20200%20150%22%3E%3Crect%20fill%3D%22%235d4037%22%20width%3D%22200%22%20height%3D%22150%22%2F%3E%3Ctext%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%22%20font-size%3D%2216%22%20x%3D%2250%25%22%20y%3D%2250%25%22%20text-anchor%3D%22middle%22%3ECertificate%2023%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Technical Writing Certificate">
+                            <div class="certificate-content">
+                                <div class="certificate-title">Technical Writing</div>
+                            </div>
+                            <div class="certificate-name">Technical Writing</div>
+                        </div>
+                        
+                        <div class="certificate-frame" data-id="24">
+                            <img class="certificate-image" src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22150%22%20viewBox%3D%220%200%20200%20150%22%3E%3Crect%20fill%3D%22%235d4037%22%20width%3D%22200%22%20height%3D%22150%22%2F%3E%3Ctext%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%22%20font-size%3D%2216%22%20x%3D%2250%25%22%20y%3D%2250%25%22%20text-anchor%3D%22middle%22%3ECertificate%2024%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Team Leadership Certificate">
+                            <div class="certificate-content">
+                                <div class="certificate-title">Team Leadership</div>
+                            </div>
+                            <div class="certificate-name">Team Leadership</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Third row of certificates -->
+                    <div class="certificate-row" style="align-items: flex-end;">
+                        <div class="certificate-frame" data-id="25">
+                            <img class="certificate-image" src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22150%22%20viewBox%3D%220%200%20200%20150%22%3E%3Crect%20fill%3D%22%235d4037%22%20width%3D%22200%22%20height%3D%22150%22%2F%3E%3Ctext%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%22%20font-size%3D%2216%22%20x%3D%2250%25%22%20y%3D%2250%25%22%20text-anchor%3D%22middle%22%3ECertificate%2025%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Problem Solving Certificate">
+                            <div class="certificate-content">
+                                <div class="certificate-title">Problem Solving</div>
+                            </div>
+                            <div class="certificate-name">Problem Solving</div>
+                        </div>
+                        
+                        <div class="certificate-frame" data-id="26">
+                            <img class="certificate-image" src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22150%22%20viewBox%3D%220%200%20200%20150%22%3E%3Crect%20fill%3D%22%235d4037%22%20width%3D%22200%22%20height%3D%22150%22%2F%3E%3Ctext%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%22%20font-size%3D%2216%22%20x%3D%2250%25%22%20y%3D%2250%25%22%20text-anchor%3D%22middle%22%3ECertificate%2026%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Performance Optimization Certificate">
+                            <div class="certificate-content">
+                                <div class="certificate-title">Performance Optimization</div>
+                            </div>
+                            <div class="certificate-name">Performance Optimization</div>
+                        </div>
+                        
+                        <div class="certificate-frame" data-id="27">
+                            <img class="certificate-image" src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22150%22%20viewBox%3D%220%200%20200%20150%22%3E%3Crect%20fill%3D%22%235d4037%22%20width%3D%22200%22%20height%3D%22150%22%2F%3E%3Ctext%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%22%20font-size%3D%2216%22%20x%3D%2250%25%22%20y%3D%2250%25%22%20text-anchor%3D%22middle%22%3ECertificate%2027%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Web Security Certificate">
+                            <div class="certificate-content">
+                                <div class="certificate-title">Web Security</div>
+                            </div>
+                            <div class="certificate-name">Web Security</div>
+                        </div>
+                        
+                        <div class="certificate-frame" data-id="28">
+                            <img class="certificate-image" src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22150%22%20viewBox%3D%220%200%20200%20150%22%3E%3Crect%20fill%3D%22%235d4037%22%20width%3D%22200%22%20height%3D%22150%22%2F%3E%3Ctext%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%22%20font-size%3D%2216%22%20x%3D%2250%25%22%20y%3D%2250%25%22%20text-anchor%3D%22middle%22%3ECertificate%2028%3C%2Ftext%3E%3C%2Fsvg%3E" alt="SEO Optimization Certificate">
+                            <div class="certificate-content">
+                                <div class="certificate-title">SEO Optimization</div>
+                            </div>
+                            <div class="certificate-name">SEO Optimization</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Fourth row of certificates -->
+                    <div class="certificate-row" style="align-items: flex-end;">
+                        <div class="certificate-frame" data-id="29">
+                            <img class="certificate-image" src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22150%22%20viewBox%3D%220%200%20200%20150%22%3E%3Crect%20fill%3D%22%235d4037%22%20width%3D%22200%22%20height%3D%22150%22%2F%3E%3Ctext%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%22%20font-size%3D%2216%22%20x%3D%2250%25%22%20y%3D%2250%25%22%20text-anchor%3D%22middle%22%3ECertificate%2029%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Fast Learning Certificate">
+                            <div class="certificate-content">
+                                <div class="certificate-title">Fast Learning</div>
+                            </div>
+                            <div class="certificate-name">Fast Learning</div>
+                        </div>
+                        
+                        <div class="certificate-frame" data-id="30">
+                            <img class="certificate-image" src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22150%22%20viewBox%3D%220%200%20200%20150%22%3E%3Crect%20fill%3D%22%235d4037%22%20width%3D%22200%22%20height%3D%22150%22%2F%3E%3Ctext%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%22%20font-size%3D%2216%22%20x%3D%2250%25%22%20y%3D%2250%25%22%20text-anchor%3D%22middle%22%3ECertificate%2030%3C%2Ftext%3E%3C%2Fsvg%3E" alt="System Architecture Certificate">
+                            <div class="certificate-content">
+                                <div class="certificate-title">System Architecture</div>
+                            </div>
+                            <div class="certificate-name">System Architecture</div>
+                        </div>
+                        
+                        <div class="certificate-frame" data-id="31">
+                            <img class="certificate-image" src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22150%22%20viewBox%3D%220%200%20200%20150%22%3E%3Crect%20fill%3D%22%235d4037%22%20width%3D%22200%22%20height%3D%22150%22%2F%3E%3Ctext%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%22%20font-size%3D%2216%22%20x%3D%2250%25%22%20y%3D%2250%25%22%20text-anchor%3D%22middle%22%3ECertificate%2031%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Agile Methodology Certificate">
+                            <div class="certificate-content">
+                                <div class="certificate-title">Agile Methodology</div>
+                            </div>
+                            <div class="certificate-name">Agile Methodology</div>
+                        </div>
+                        
+                        <div class="certificate-frame" data-id="32">
+                            <img class="certificate-image" src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22% height%3D%22150%22%20viewBox%3D%220%200%20200%20150%22%3E%3Crect%20fill%3D%22%235d4037%22%20width%3D%22200%22%20height%3D%22150%22%2F%3E%3Ctext%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%22%20font-size%3D%2216%22%20x%3D%2250%25%22%20y%3D%2250%25%22%20text-anchor%3D%22middle%22%3ECertificate%2032%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Client Relations Certificate">
+                            <div class="certificate-content">
+                                <div class="certificate-title">Client Relations</div>
+                            </div>
+                            <div class="certificate-name">Client Relations</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="floor">
+                    <div class="rug">
+                        <div class="rug-pattern"></div>
+                    </div>
+                    
+                    <!-- Table and chair -->
+                    <div class="table">
+                        <div class="table-top"></div>
+                        <div class="table-leg"></div>
+                        <div class="table-leg"></div>
+                        <div class="table-leg"></div>
+                        <div class="table-leg"></div>
+                    </div>
+                    
+                    <div class="chair">
+                        <div class="chair-seat"></div>
+                        <div class="chair-back"></div>
+                        <div class="chair-leg"></div>
+                        <div class="chair-leg"></div>
+                        <div class="chair-leg"></div>
+                        <div class="chair-leg"></div>
+                    </div>
+                </div>
+                
+                <div class="ceiling">
+                    <!-- Ceiling lights removed -->
+                </div>
+            </div>
+        </div>
+        
+        <div class="navigation-info">
+            <i class="fas fa-door-open"></i> Click on the door to enter the room | <i class="fas fa-expand"></i> Use mouse to look around
+        </div>
+
+        <div class="zoom-controls">
+            <div class="zoom-btn" id="zoomIn"><i class="fas fa-plus"></i></div>
+            <div class="zoom-btn" id="zoomOut"><i class="fas fa-minus"></i></div>
+            <div class="zoom-btn" id="resetView"><i class="fas fa-sync"></i></div>
+        </div>
+
+        <div class="upload-container">
+            <p>Upload your certificate image:</p>
+            <input type="file" id="imageUpload" accept="image/*">
+            <label for="imageUpload" class="upload-btn">Choose Image</label>
+            <p>Then click on a frame to apply</p>
+        </div>
+
+        <div class="transition-screen" id="transitionScreen"></div>
+    </div>
+
+    <div class="certificate-modal" id="certificateModal">
+        <div class="close-modal" id="closeModal"><i class="fas fa-times"></i></div>
+        <div class="modal-content" id="modalContent">
+            <img src="" alt="Certificate" id="modalImage">
+        </div>
+    </div>
+
+    <div class="about-page" id="aboutPage">
+        <div class="about-content-page" id="aboutContent">
+            <h1>About Me</h1>
+            <p>I am a web developer with over 5 years of experience in creating interactive and engaging web experiences. My expertise includes:</p>
+            <div style="display: flex; justify-content: center; flex-wrap: wrap; margin: 30px 0;">
+                <div style="background: rgba(255,255,255,0.1); padding: 20px; margin: 15px; border-radius: 15px; width: 220px;">
+                    <i class="fas fa-code" style="font-size: 45px; margin-bottom: 15px;"></i>
+                    <h3>Frontend Development</h3>
+                    <p>HTML, CSS, JavaScript, React</p>
+                </div>
+                <div style="background: rgba(255,255,255,0.1); padding: 20px; margin: 15px; border-radius: 15px; width: 220px;">
+                    <i class="fas fa-paint-brush" style="font-size: 45px; margin-bottom: 15px;"></i>
+                    <h3>UI/UX Design</h3>
+                    <p>User-centered design principles</p>
+                </div>
+                <div style="background: rgba(255,255,255,0.1); padding: 20px; margin: 15px; border-radius: 15px; width: 220px;">
+                    <i class="fas fa-cube" style="font-size: 45px; margin-bottom: 15px;"></i>
+                    <h3>3D Graphics</h3>
+                    <p>WebGL, Three.js, 3D modeling</p>
+                </div>
+            </div>
+            <p>When I'm not coding, you can find me hiking, taking photos, or exploring new technologies.</p>
+            <button class="back-btn" id="backButton"><i class="fas fa-arrow-left"></i> Back to Portfolio</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const scene = document.getElementById('scene');
+            const room = document.getElementById('room');
+            const aboutDoor = document.getElementById('aboutDoor');
+            const aboutPage = document.getElementById('aboutPage');
+            const aboutContent = document.getElementById('aboutContent');
+            const backButton = document.getElementById('backButton');
+            const mysteriousLight = document.getElementById('mysteriousLight');
+            const fogEffect = document.getElementById('fogEffect');
+            const doorPassage = document.getElementById('doorPassage');
+            const passageGlow = document.getElementById('passageGlow');
+            const transitionScreen = document.getElementById('transitionScreen');
+            const zoomInBtn = document.getElementById('zoomIn');
+            const zoomOutBtn = document.getElementById('zoomOut');
+            const resetViewBtn = document.getElementById('resetView');
+            const certificateModal = document.getElementById('certificateModal');
+            const modalImage = document.getElementById('modalImage');
+            const closeModal = document.getElementById('closeModal');
+            const modalContent = document.getElementById('modalContent');
+            const imageUpload = document.getElementById('imageUpload');
+            
+            let doorOpen = false;
+            let isTransitioning = false;
+            let currentZoom = 0;
+            let maxZoom = 2000;
+            let minZoom = 0;
+            let selectedImage = null;
+            
+            // Door interaction
+            aboutDoor.addEventListener('click', function() {
+                if (isTransitioning) return;
+                
+                isTransitioning = true;
+                
+                if (!doorOpen) {
+                    // Open the door by making it scale and fade out from center
+                    aboutDoor.classList.add('open');
+                    
+                    // Show the passage behind the door
+                    setTimeout(() => {
+                        doorPassage.style.opacity = '1';
+                        doorPassage.style.transform = 'translate3d(0, 50px, -200px)';
+                        passageGlow.style.opacity = '1';
+                    }, 1000);
+                    
+                    // Show mysterious light effect
+                    mysteriousLight.style.opacity = '1';
+                    fogEffect.style.opacity = '1';
+                    
+                    // Move the room for a more immersive effect
+                    room.style.transform = 'translate3d(-50%, -50%, -500px) rotateX(0deg)';
+                    
+                    // Zoom in toward the door with a slight rotation for dramatic effect
+                    setTimeout(() => {
+                        scene.style.transform = 'translateZ(800px)';
+                    }, 1000);
+                    
+                    // Move the camera through the door
+                    setTimeout(() => {
+                        scene.style.transform = 'translateZ(1500px)';
+                        room.style.opacity = '0.5';
+                        
+                        // Show black transition screen
+                        transitionScreen.style.opacity = '1';
+                    }, 2000);
+                    
+                    // Show about page after animation completes
+                    setTimeout(() => {
+                        aboutPage.style.display = 'flex';
+                        setTimeout(() => {
+                            aboutPage.style.opacity = '1';
+                            aboutContent.style.transform = 'translateY(0)';
+                            aboutContent.style.opacity = '1';
+                        }, 50);
+                        isTransitioning = false;
+                    }, 3500);
+                    
+                    doorOpen = true;
+                }
+            });
+            
+            backButton.addEventListener('click', function() {
+                if (isTransitioning) return;
+                
+                isTransitioning = true;
+                
+                // Hide about page with fade out
+                aboutPage.style.opacity = '0';
+                aboutContent.style.transform = 'translateY(60px)';
+                aboutContent.style.opacity = '0';
+                
+                setTimeout(() => {
+                    aboutPage.style.display = 'none';
+                    
+                    // Hide black transition screen
+                    transitionScreen.style.opacity = '0';
+                    
+                    // Reset camera position
+                    scene.style.transform = 'translateZ(0px)';
+                    room.style.opacity = '1';
+                    
+                    // Hide mysterious light effect
+                    mysteriousLight.style.opacity = '0';
+                    fogEffect.style.opacity = '0';
+                    
+                    // Hide the passage
+                    doorPassage.style.opacity = '0';
+                    doorPassage.style.transform = 'translate3d(0, 0, -200px)';
+                    passageGlow.style.opacity = '0';
+                    
+                    // Reset room position
+                    room.style.transform = 'translate3d(-50%, -50%, -500px) rotateX(5deg)';
+                    
+                    // Close the door
+                    setTimeout(() => {
+                        aboutDoor.classList.remove('open');
+                        doorOpen = false;
+                        isTransitioning = false;
+                    }, 1000);
+                }, 1000);
+            });
+            
+            // Certificate frame click event
+            const certificateFrames = document.querySelectorAll('.certificate-frame');
+            certificateFrames.forEach(frame => {
+                frame.addEventListener('click', function() {
+                    // If an image has been selected, apply it to the frame
+                    if (selectedImage) {
+                        const img = this.querySelector('.certificate-image');
+                        img.src = selectedImage;
+                    }
+                    
+                    // Show the modal with the certificate image
+                    const img = this.querySelector('.certificate-image');
+                    modalImage.src = img.src;
+                    certificateModal.style.display = 'flex';
+                    setTimeout(() => {
+                        certificateModal.style.opacity = '1';
+                        modalContent.style.transform = 'scale(1)';
+                    }, 10);
+                });
+            });
+            
+            // Close modal
+            closeModal.addEventListener('click', function() {
+                certificateModal.style.opacity = '0';
+                modalContent.style.transform = 'scale(0.9)';
+                setTimeout(() => {
+                    certificateModal.style.display = 'none';
+                }, 500);
+            });
+            
+            // Zoom controls
+            zoomInBtn.addEventListener('click', function() {
+                if (currentZoom < maxZoom) {
+                    currentZoom += 200;
+                    scene.style.transform = `translateZ(${currentZoom}px)`;
+                }
+            });
+            
+            zoomOutBtn.addEventListener('click', function() {
+                if (currentZoom > minZoom) {
+                    currentZoom -= 200;
+                    scene.style.transform = `translateZ(${currentZoom}px)`;
+                }
+            });
+            
+            resetViewBtn.addEventListener('click', function() {
+                currentZoom = 0;
+                scene.style.transform = 'translateZ(0px)';
+                room.style.transform = 'translate3d(-50%, -50%, -500px) rotateX(5deg)';
+            });
+            
+            // Image upload handling
+            imageUpload.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        selectedImage = event.target.result;
+                        alert('Image selected! Now click on any certificate frame to apply the image.');
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+            // Keyboard controls
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    if (aboutPage.style.display === 'flex') {
+                        backButton.click();
+                    } else if (certificateModal.style.display === 'flex') {
+                        closeModal.click();
+                    }
+                }
+                
+                // Zoom with keyboard
+                if (e.key === '+' || e.key === '=') {
+                    zoomInBtn.click();
+                } else if (e.key === '-' || e.key === '_') {
+                    zoomOutBtn.click();
+                } else if (e.key === '0') {
+                    resetViewBtn.click();
+                }
+            });
+            
+            // Add subtle room movement on mouse move
+            document.addEventListener('mousemove', function(e) {
+                if (doorOpen) return;
+                
+                const xAxis = (window.innerWidth / 2 - e.pageX) / 50;
+                const yAxis = (window.innerHeight / 2 - e.pageY) / 50;
+                
+                room.style.transform = `translate3d(-50%, -50%, -500px) rotateX(${5 + yAxis}deg) rotateY(${xAxis}deg)`;
+            });
+        });
+    </script>
+</body>
+</html>
